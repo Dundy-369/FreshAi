@@ -5,7 +5,7 @@ Freshness- and version-aware search engine for AI agents (`agent-search/1` contr
 ## Architecture
 
 - `server.py` — CLI entry point (`--host`, `--port`) running FastAPI/Uvicorn.
-- `app/static/index.html` — Interactive demo web frontend (`GET /` or `GET /demo`) wired live to `/find`, `/inspect`, `/open`, and `/health`.
+- `frontend/` — Interactive demo web frontend (`frontend/index.html`, `frontend/styles.css`, `frontend/app.js`) served at `GET /` and `GET /demo`, wired live to `/find`, `/inspect`, `/open`, and `/health`.
 - `app/schemas/models.py` — Exact `agent-search/1` Pydantic v2 request/response/warning/error schemas.
 - `app/services/fetcher.py` — Shared `httpx.AsyncClient` with in-flight deduplication, TTL LRU cache, login-wall detection, and scoped `account` auth (cookie/form login, never logged).
 - `app/services/search.py` — Handles `source.search_url` (JSON/HTML test sites) plus concurrent live discovery (DuckDuckGo HTML, Wikipedia API, SEC EDGAR EFTS).

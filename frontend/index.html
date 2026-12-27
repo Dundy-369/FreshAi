@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FreshFind AI — Agent Search Engine Demo</title>
+  <link rel="stylesheet" href="/frontend/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="logo">FF</div>
+        <div>
+          <div class="brand-title">FreshFind AI <span class="team-chip">Local Legends</span></div>
+          <div class="brand-sub">Version- &amp; Freshness-Aware Search Engine &middot; <code>agent-search/1</code></div>
+        </div>
+      </div>
+      <div class="status-row">
+        <label class="api-base-wrap" title="Backend API origin (auto-detected when served by server.py)">
+          <span>API:</span>
+          <input id="apiBaseInput" type="text" value="" placeholder="same-origin (:8787)" />
+        </label>
+        <span id="healthBadge" class="pill"><span class="dot"></span>Checking /health...</span>
+        <span class="pill info">64 KiB /find &amp; /inspect &middot; 256 KiB /open</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="search-panel">
+      <form id="findForm" class="search-form">
+        <div>
+          <label for="queryInput">Search Query</label>
+          <input id="queryInput" type="text" placeholder="Ask a factual, SEC 10-K, version cutoff, legal, or multi-hop query..." value="Cloudflare Workers paid plan" required />
+        </div>
+        <div>
+          <label for="roleInput">Caller Role</label>
+          <select id="roleInput">
+            <option value="">None (neutral)</option>
+            <option value="finance">finance</option>
+            <option value="engineering">engineering</option>
+            <option value="security">security</option>
+            <option value="disaster relief coordinator">disaster relief coordinator</option>
+            <option value="planner of a large open-air festival">planner of a large open-air festival</option>
+            <option value="local official setting up a community cooking course">local official setting up a community cooking course</option>
+            <option value="custom">Custom role...</option>
+          </select>
+        </div>
+        <div>
+          <label for="freshnessInput">Max Age (Days)</label>
+          <input id="freshnessInput" type="number" min="1" placeholder="e.g. 365" />
+        </div>
+        <div class="action-group">
+          <button id="findBtn" class="btn" type="submit">Run /find</button>
+          <button id="autoRunBtn" class="btn btn-secondary" type="button" title="Run /find -> /inspect #1 -> /open top slice automatically">Auto Pipeline</button>
+        </div>
+      </form>
+
+      <div id="customRoleRow" class="extra-row" style="display:none;">
+        <div style="flex:1;">
+          <label for="customRoleInput">Custom Role String</label>
+          <input id="customRoleInput" type="text" placeholder="e.g. platform security auditor" />
+        </div>
+        <div style="flex:1;">
+          <label for="searchUrlInput">Optional Benchmark Search URL (source.search_url)</label>
+          <input id="searchUrlInput" type="url" placeholder="https://example-site.sites.hack.produck.dev/" />
+        </div>
+      </div>
+
+      <div class="presets">
+        <span class="preset-label">Presets:</span>
+        <button type="button" class="btn-ghost" data-q="Microsoft FY2023 annual report Balance Sheets Goodwill June 30 2023 millions" data-role="">SEC 10-K Balance Sheet</button>
+        <button type="button" class="btn-ghost" data-q="Cloudflare Workers paid plan" data-role="finance">Cloudflare (Finance)</button>
+        <button type="button" class="btn-ghost" data-q="Cloudflare Workers paid plan" data-role="engineering">Cloudflare (Engineering)</button>
+        <button type="button" class="btn-ghost" data-q="Cloudflare Workers paid plan" data-role="security">Cloudflare (Security)</button>
+        <button type="button" class="btn-ghost" data-q="Django latest LTS series as of December 31, 2025 official release notes" data-role="">Django LTS Cutoff</button>
+        <button type="button" class="btn-ghost" data-q="PostgreSQL 18 numeric types table storage size range real double precision" data-role="">PostgreSQL 18 Table</button>
+        <button type="button" class="btn-ghost" data-q="Musée d'Orsay officially opened as museum year history" data-role="">Wikipedia Multi-Hop</button>
+      </div>
+    </section>
+
+    <section class="grid">
+      <!-- Stage 1: /find -->
+      <div class="stage-card">
+        <div class="stage-head">
+          <div class="stage-title"><span class="stage-num">1</span> POST /find &mdash; Ranked Sources</div>
+          <div id="findMeta" class="stage-meta">Ready</div>
+        </div>
+        <div id="findBody" class="stage-body">
+          <div class="empty">Run a query or click a preset to discover and rank authoritative sources.</div>
+        </div>
+      </div>
+
+      <!-- Stage 2: /inspect -->
+      <div class="stage-card">
+        <div class="stage-head">
+          <div class="stage-title"><span class="stage-num">2</span> POST /inspect &mdash; Structured Slices</div>
+          <div id="inspectMeta" class="stage-meta">Waiting for URL</div>
+        </div>
+        <div class="stage-body">
+          <div class="direct-inspect">
+            <input id="directUrlInput" type="url" placeholder="Or paste any URL to /inspect directly..." />
+            <button id="directInspectBtn" type="button" class="btn-ghost">Inspect</button>
+          </div>
+          <div id="inspectWarnings"></div>
+          <div id="inspectBody">
+            <div class="empty">Click a search result on the left (or paste any URL) to slice headings, tables, and safety warnings.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stage 3: /open -->
+      <div class="stage-card">
+        <div class="stage-head">
+          <div class="stage-title"><span class="stage-num">3</span> POST /open &mdash; Slice Content</div>
+          <div class="open-controls">
+            <span id="openMeta" class="stage-meta">Waiting for slice</span>
+            <button id="toggleRawBtn" type="button" class="btn-ghost" style="display:none;">Raw Markdown</button>
+          </div>
+        </div>
+        <div id="openBody" class="stage-body">
+          <div class="empty">Select a slice in Stage 2 to inspect formatted tables, prose, resolved date, and injection/staleness signals.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="json-drawer">
+      <div class="json-head">
+        <div class="stage-title">Contract Wire Inspector (<span id="lastEndpoint" class="mono-accent">none</span>)</div>
+        <div class="byte-meter-wrap">
+          <span id="byteBudgetText" class="stage-meta">Payload budget: 0 B</span>
+          <div class="byte-meter"><div id="byteMeterFill" class="byte-meter-fill"></div></div>
+        </div>
+      </div>
+      <pre id="jsonPre" class="json-pre">{ "hint": "Execute /find, /inspect, or /open to inspect live agent-search/1 JSON." }</pre>
+    </section>
+  </main>
+
+  <script src="/frontend/app.js"></script>
+</body>
+</html>

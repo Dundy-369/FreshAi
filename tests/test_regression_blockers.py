@@ -169,9 +169,16 @@ def test_demo_frontend_served_at_root_and_connected_to_endpoints():
         assert r_root.status_code == 200
         assert "text/html" in r_root.headers.get("content-type", "")
         assert "FreshFind AI" in r_root.text
-        assert 'callApi("/find"' in r_root.text
-        assert 'callApi("/inspect"' in r_root.text
-        assert 'callApi("/open"' in r_root.text
+        assert "/frontend/app.js" in r_root.text
+
+        r_js = client.get("/frontend/app.js")
+        assert r_js.status_code == 200
+        assert 'callApi("/find"' in r_js.text
+        assert 'callApi("/inspect"' in r_js.text
+        assert 'callApi("/open"' in r_js.text
+
+        r_css = client.get("/frontend/styles.css")
+        assert r_css.status_code == 200
 
         r_demo = client.get("/demo")
         assert r_demo.status_code == 200

@@ -10,7 +10,9 @@ import time
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.routes import find, inspect, open as open_route
 from app.schemas.models import ErrorCode, ErrorDetail, ErrorResponse
@@ -49,6 +51,12 @@ def create_app() -> FastAPI:
         redoc_url=None,
         lifespan=lifespan,
     )
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["*"],
+    )
 
     @app.exception_handler(EngineError)
     async def engine_error_handler(_request: Request, exc: EngineError) -> JSONResponse:
@@ -80,14 +88,17 @@ def create_app() -> FastAPI:
     async def health() -> dict[str, str]:
         return {"status": "ok"}
 
-    static_index = Path(__file__).resolve().parent / "static" / "index.html"
+    frontend_dir = Path(__file__).resolve().parent.parent / "frontend"
+    if frontend_dir.is_dir():
+        app.mount("/frontend", StaticFiles(directory=str(frontend_dir)), name="frontend")
 
     @app.get("/", response_class=HTMLResponse)
     @app.get("/demo", response_class=HTMLResponse)
     async def demo_ui() -> HTMLResponse:
-        if not static_index.is_file():
-            return HTMLResponse("<h1>FreshFind AI</h1><p>Demo UI missing.</p>", status_code=404)
-        return HTMLResponse(static_index.read_text(encoding="utf-8"))
+        index_file = frontend_dir / "index.html"
+        if not index_file.is_file():
+            return HTMLResponse("<h1>FreshFind AI</h1><p>Frontend UI missing.</p>", status_code=404)
+        return HTMLResponse(index_file.read_text(encoding="utf-8"))
 
     trace_path = os.environ.get("FRESH_TRACE_PATH", "").strip()
     if trace_path:
