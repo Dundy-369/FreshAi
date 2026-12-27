@@ -26,7 +26,9 @@ if (( $# )); then usage >&2; exit 2; fi
 : "${QUERY:=Pine Harbor ferry weekend schedule}"
 : "${MODE:=check}"
 : "${BENCHMARK_URL:=https://bench.hack.produck.dev}"
-: "${ENGINE_NAME:=My engine}"
+: "${NAME:=Ch Dundy Padma Teja}"
+: "${TEAM_NAME:=Local Legends}"
+: "${ENGINE_NAME:=FreshFind AI}"
 export PORT QUERY MODE BENCHMARK_URL ENGINE_NAME NAME TEAM_NAME EMAIL RESUME
 
 case "$MODE" in

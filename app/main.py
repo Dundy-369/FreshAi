@@ -5,11 +5,12 @@ from __future__ import annotations
 from contextlib import asynccontextmanager
 import json
 import os
+from pathlib import Path
 import time
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 
 from app.routes import find, inspect, open as open_route
 from app.schemas.models import ErrorCode, ErrorDetail, ErrorResponse
@@ -78,6 +79,15 @@ def create_app() -> FastAPI:
     @app.get("/health")
     async def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    static_index = Path(__file__).resolve().parent / "static" / "index.html"
+
+    @app.get("/", response_class=HTMLResponse)
+    @app.get("/demo", response_class=HTMLResponse)
+    async def demo_ui() -> HTMLResponse:
+        if not static_index.is_file():
+            return HTMLResponse("<h1>FreshFind AI</h1><p>Demo UI missing.</p>", status_code=404)
+        return HTMLResponse(static_index.read_text(encoding="utf-8"))
 
     trace_path = os.environ.get("FRESH_TRACE_PATH", "").strip()
     if trace_path:

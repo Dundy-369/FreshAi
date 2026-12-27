@@ -157,3 +157,22 @@ def test_ibm_balance_sheet_and_scotus_dissent_scoring():
     assert _score_slice_for_query(majority, tok_sc, q_sc, u_sc) > _score_slice_for_query(
         dissent, tok_sc, q_sc, u_sc
     )
+
+
+def test_demo_frontend_served_at_root_and_connected_to_endpoints():
+    from fastapi.testclient import TestClient
+    from app.main import create_app
+
+    app = create_app()
+    with TestClient(app) as client:
+        r_root = client.get("/")
+        assert r_root.status_code == 200
+        assert "text/html" in r_root.headers.get("content-type", "")
+        assert "FreshFind AI" in r_root.text
+        assert 'callApi("/find"' in r_root.text
+        assert 'callApi("/inspect"' in r_root.text
+        assert 'callApi("/open"' in r_root.text
+
+        r_demo = client.get("/demo")
+        assert r_demo.status_code == 200
+
